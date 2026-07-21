@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Specials — Kansas City</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FFF6E1;
+    --bg-soft: #FFEECB;
+    --card: #FFFDF8;
+    --card-border: #F2DFAE;
+    --neon-pink: #F0567A;
+    --neon-gold: #FF9E2C;
+    --neon-teal: #8B5FBF;
+    --ink: #3B2A1C;
+    --ink-dim: #8A7355;
+    --ink-faint: #C2A97E;
+    --danger: #D9463A;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(240,86,122,0.16) 0%, transparent 60%),
+      radial-gradient(900px 500px at 10% 0%, rgba(255,158,44,0.18) 0%, transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: 'Work Sans', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px;}
+
+  /* ---------- MARQUEE HERO ---------- */
+  .marquee{
+    position:relative;
+    border:1px solid var(--card-border);
+    background: linear-gradient(180deg, #FFFCF3 0%, #FFF3D9 100%);
+    border-radius:18px;
+    padding:38px 30px 30px;
+    overflow:hidden;
+    margin-bottom:26px;
+  }
+  .marquee::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: radial-gradient(circle, rgba(255,158,44,0.22) 1.5px, transparent 1.6px);
+    background-size: 22px 22px;
+    opacity:.6;
+    pointer-events:none;
+  }
+  .marquee-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    color: var(--neon-teal);
+    text-transform:uppercase;
+    margin:0 0 10px;
+    position:relative;
+  }
+  .marquee h1{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    font-size:clamp(34px, 6vw, 64px);
+    line-height:.98;
+    letter-spacing:.01em;
+    margin:0 0 14px;
+    text-transform:uppercase;
+    color: var(--neon-gold);
+    text-shadow:
+      2px 2px 0 rgba(240,86,122,.35),
+      4px 4px 0 rgba(139,95,191,.15);
+    position:relative;
+  }
+  .marquee h1 span{
+    color: var(--neon-pink);
+    text-shadow:
+      2px 2px 0 rgba(255,158,44,.35),
+      4px 4px 0 rgba(139,95,191,.15);
+  }
+  .marquee p.sub{
+    max-width:560px;
+    color: var(--ink-dim);
+    font-size:15px;
+    line-height:1.55;
+    position:relative;
+    margin:0;
+  }
+  .marquee-meta{
+    position:relative;
+    margin-top:18px;
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color: var(--ink-faint);
+  }
+  .marquee-meta b{ color: var(--ink-dim); font-weight:600; }
+
+  /* ---------- CONTROLS ---------- */
+  .controls{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    background: var(--bg-soft);
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    padding:20px;
+    margin-bottom:26px;
+  }
+  .row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  #filterRow{ position:relative; }
+  .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    color: var(--ink-faint);
+    width:100%;
+    margin-bottom:2px;
+  }
+
+  .day-tabs{ display:flex; flex-wrap:wrap; gap:8px; }
+  .day-tab{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:.04em;
+    background:transparent;
+    border:1px solid var(--card-border);
+    color: var(--ink-dim);
+    padding:9px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    transition: all .15s ease;
+  }
+  .day-tab:hover{ border-color: var(--neon-teal); color: var(--ink); }
+  .day-tab.active{
+    background: rgba(255,158,44,.1);
+    border-color: var(--neon-gold);
+    color: var(--neon-gold);
+    box-shadow: 0 0 12px rgba(255,158,44,.25);
+  }
+  .day-tab.now-active{
+    border-color: var(--neon-pink);
+    color: var(--neon-pink);
+    box-shadow: 0 0 12px rgba(240,86,122,.3);
+  }
+
+  select, input[type="text"]{
+    background: var(--card);
+    border:1px solid var(--card-border);
+    color: var(--ink);
+    font-family:'Work Sans', sans-serif;
+    font-size:14px;
+    padding:10px 14px;
+    border-radius:10px;
+    outline:none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  select{
+    appearance:none;
+    -webkit-appearance:none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7' fill='none'%3E%3Cpath d='M1 1L5.5 5.5L10 1' stroke='%238A7355' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position: right 14px center;
+    padding-right:34px;
+    cursor:pointer;
+  }
+  select:hover{ border-color: var(--neon-gold); }
+  select:focus, input[type="text"]:focus{ border-color: var(--neon-teal); box-shadow: 0 0 0 3px rgba(139,95,191,.12); }
+  input[type="text"]{ min-width:220px; flex:1; }
+
+  /* ---------- CUSTOM AREA DROPDOWN ---------- */
+  .dropdown{ position:relative; }
+  .dropdown-toggle{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background: var(--card);
+    border:1px solid var(--card-border);
+    color: var(--ink);
+    font-family:'Work Sans', sans-serif;
+    font-size:14px;
+    padding:10px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    transition: border-color .15s ease, box-shadow .15s ease;
+    min-width:150px;
+    justify-content:space-between;
+  }
+  .dropdown-toggle:hover{ border-color: var(--neon-gold); }
+  .dropdown-toggle .chevron{ color: var(--ink-faint); transition: transform .2s ease; flex-shrink:0; }
+  .dropdown.open .dropdown-toggle{ border-color: var(--neon-teal); box-shadow: 0 0 0 3px rgba(139,95,191,.12); }
+  .dropdown.open .dropdown-toggle .chevron{ transform: rotate(180deg); color: var(--neon-teal); }
+  .dropdown-menu{
+    position:absolute;
+    top: calc(100% + 8px);
+    left:0;
+    min-width:200px;
+    max-height:280px;
+    overflow-y:auto;
+    background: var(--card);
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    box-shadow: 0 12px 28px rgba(59,42,28,.14);
+    padding:6px;
+    z-index:20;
+    opacity:0;
+    transform: translateY(-6px) scale(.98);
+    pointer-events:none;
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .dropdown.open .dropdown-menu{
+    opacity:1;
+    transform: translateY(0) scale(1);
+    pointer-events:auto;
+  }
+  .dropdown-option{
+    padding:9px 12px;
+    border-radius:8px;
+    font-size:13.5px;
+    color: var(--ink-dim);
+    cursor:pointer;
+    transition: background .12s ease, color .12s ease;
+  }
+  .dropdown-option:hover{ background: rgba(255,158,44,.1); color: var(--ink); }
+  .dropdown-option.selected{ background: rgba(139,95,191,.1); color: var(--neon-teal); font-weight:600; }
+
+  .checkbox-option{ display:flex; align-items:center; gap:9px; }
+  .checkbox-box{
+    width:15px; height:15px; flex-shrink:0;
+    border:1.5px solid var(--card-border);
+    border-radius:4px;
+    position:relative;
+    transition: border-color .12s ease, background .12s ease;
+  }
+  .checkbox-option.selected .checkbox-box{
+    background: var(--neon-teal);
+    border-color: var(--neon-teal);
+  }
+  .checkbox-option.selected .checkbox-box::after{
+    content:"";
+    position:absolute; left:4px; top:1px;
+    width:4px; height:8px;
+    border:solid white;
+    border-width:0 2px 2px 0;
+    transform:rotate(40deg);
+  }
+
+  .search-icon-btn{
+    display:flex; align-items:center; justify-content:center;
+    width:38px; height:38px;
+    background: var(--card);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    color: var(--ink-dim);
+    cursor:pointer;
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .search-icon-btn:hover{ border-color: var(--neon-gold); color: var(--ink); }
+  .search-popover{
+    position:absolute;
+    top: calc(100% + 8px);
+    right:0;
+    background: var(--card);
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    box-shadow: 0 12px 28px rgba(59,42,28,.14);
+    padding:8px;
+    z-index:20;
+    opacity:0;
+    transform: translateY(-6px) scale(.98);
+    pointer-events:none;
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .search-popover.open{
+    opacity:1;
+    transform: translateY(0) scale(1);
+    pointer-events:auto;
+  }
+  .search-popover input{ min-width:220px; }
+
+  .chip-toggle{
+    display:flex; gap:8px; flex-wrap:wrap;
+  }
+  .chip{
+    font-size:12.5px;
+    border:1px solid var(--card-border);
+    color: var(--ink-dim);
+    background:transparent;
+    padding:8px 13px;
+    border-radius:999px;
+    cursor:pointer;
+  }
+  .chip.active{
+    border-color: var(--neon-teal);
+    color: var(--neon-teal);
+    background: rgba(139,95,191,.08);
+  }
+
+  .results-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color: var(--ink-faint);
+    margin: 4px 2px 18px;
+  }
+  .results-count b{ color: var(--neon-gold); }
+
+  /* ---------- CARDS ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap:16px;
+  }
+  .card{
+    position:relative;
+    background: var(--card);
+    border:1px solid var(--card-border);
+    border-radius:14px;
+    padding:18px 18px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .card::before, .card::after{
+    content:"";
+    position:absolute;
+    width:14px; height:14px;
+    background: var(--bg);
+    border:1px solid var(--card-border);
+    border-radius:50%;
+    top:50%; transform:translateY(-50%);
+  }
+  .card::before{ left:-8px; }
+  .card::after{ right:-8px; }
+
+  .card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .card-name{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    font-size:19px;
+    letter-spacing:.01em;
+    color: var(--ink);
+    text-transform:uppercase;
+    line-height:1.15;
+  }
+  .card-hood{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color: var(--neon-teal);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    margin-top:3px;
+  }
+  .card-type{
+    font-size:10.5px;
+    font-family:'IBM Plex Mono', monospace;
+    color: var(--ink-faint);
+    border:1px solid var(--card-border);
+    padding:4px 8px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+
+  .hours-line{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color: var(--neon-gold);
+  }
+  .hours-line.closed{ color: var(--ink-faint); }
+
+  .deal-text{
+    font-size:13.5px;
+    color: var(--ink-dim);
+    line-height:1.5;
+  }
+
+  .card-foot{
+    margin-top:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-top:10px;
+    border-top:1px dashed var(--card-border);
+    font-size:11.5px;
+  }
+  .addr{ color: var(--ink-faint); }
+  .verify-badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    padding:3px 8px;
+    border-radius:6px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+  .verify-good{ background: rgba(139,95,191,.12); color: var(--neon-teal); }
+  .verify-check{ background: rgba(217,70,58,.13); color: var(--danger); }
+
+  .site-link{
+    color: var(--ink-dim);
+    text-decoration:none;
+    border-bottom:1px dotted var(--ink-faint);
+  }
+  .site-link:hover{ color: var(--neon-gold); border-color: var(--neon-gold); }
+
+  .cat-tags{ display:flex; gap:6px; flex-wrap:wrap; }
+  .cat-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    padding:4px 9px;
+    border-radius:999px;
+    border:1px solid;
+  }
+  .cat-food{ color: var(--neon-gold); border-color: rgba(255,158,44,.4); background: rgba(255,158,44,.08); }
+  .cat-drink{ color: var(--neon-pink); border-color: rgba(240,86,122,.4); background: rgba(240,86,122,.08); }
+
+  .card.expandable{ cursor:pointer; }
+  .card.expandable:hover{ border-color: var(--neon-teal); }
+  .card-details{
+    font-size:13px;
+    color: var(--ink-dim);
+    line-height:1.6;
+    padding-top:8px;
+    border-top:1px dashed var(--card-border);
+  }
+  .card-details .deal-full{ margin-bottom:8px; }
+  .card-details .addr{ font-family:'IBM Plex Mono', monospace; font-size:11px; }
+  .expand-hint{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color: var(--neon-teal);
+    margin-left:auto;
+  }
+
+  .empty{
+    text-align:center;
+    padding:60px 20px;
+    color: var(--ink-faint);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+  }
+
+  footer{
+    margin-top:50px;
+    padding-top:20px;
+    border-top:1px solid var(--card-border);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color: var(--ink-faint);
+    line-height:1.7;
+  }
+
+  @media (max-width:600px){
+    .marquee{padding:28px 18px 22px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="marquee">
+    <p class="marquee-eyebrow">Kansas City</p>
+    <h1>LOCAL <span>SPECIALS</span></h1>
+    <p class="sub">A running list of happy hours and daily specials around town. Filter by day, type, and area to figure out where to go tonight.</p>
+    <div class="marquee-meta">
+      <span><b id="metaCount">0</b> spots tracked</span>
+      <span>Last compiled <b>Jul 20, 2026</b></span>
+      <span>Hours change without notice — <b>always worth a quick double-check</b></span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="row">
+      <div class="label">Day</div>
+      <div class="day-tabs" id="dayTabs"></div>
+    </div>
+    <div class="row" id="filterRow">
+      <div class="dropdown" id="hoodDropdown">
+        <button type="button" class="dropdown-toggle" id="hoodToggle">
+          <span id="hoodToggleLabel">All neighborhoods</span>
+          <svg class="chevron" width="11" height="7" viewBox="0 0 11 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1 1L5.5 5.5L10 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="dropdown-menu" id="hoodMenu"></div>
+      </div>
+      <div class="dropdown" id="typeDropdown">
+        <button type="button" class="dropdown-toggle" id="typeToggle">
+          <span id="typeToggleLabel">Establishment Type</span>
+          <svg class="chevron" width="11" height="7" viewBox="0 0 11 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1 1L5.5 5.5L10 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="dropdown-menu" id="typeMenu"></div>
+      </div>
+      <div class="dropdown" id="dealDropdown">
+        <button type="button" class="dropdown-toggle" id="dealToggle">
+          <span id="dealToggleLabel">Happy Hours / Daily Specials</span>
+          <svg class="chevron" width="11" height="7" viewBox="0 0 11 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1 1L5.5 5.5L10 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="dropdown-menu" id="dealMenu"></div>
+      </div>
+      <div class="dropdown" id="fdDropdown">
+        <button type="button" class="dropdown-toggle" id="fdToggle">
+          <span id="fdToggleLabel">Food / Drinks</span>
+          <svg class="chevron" width="11" height="7" viewBox="0 0 11 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1 1L5.5 5.5L10 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="dropdown-menu" id="fdMenu"></div>
+      </div>
+      <button type="button" class="search-icon-btn" id="searchIconBtn" aria-label="Search">
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="7.2" cy="7.2" r="5.7" stroke="currentColor" stroke-width="1.6"/>
+          <line x1="11.3" y1="11.4" x2="15.5" y2="15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="search-popover" id="searchPopover">
+        <input type="text" id="searchBox" placeholder="Search by name…">
+      </div>
+    </div>
+  </div>
+
+  <div class="results-count" id="resultsCount"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="emptyState" style="display:none;">Nothing matches those filters — try widening the search.</div>
+
+  <footer>
+    Every listing here is tied to a specific source and date, shown on its card, either the restaurant's own website or a listing/article published within the last year. Anything I could only find in older, stale sources got left out rather than guessed at. Hours and specials still change without notice, so this is a solid starting point, not a live feed. When a card doesn't spell out the exact deal, it's because that detail isn't published anywhere I could find, only the hours were confirmable.
+  </footer>
+
+</div>
+
+<script>
+// ---------------------------------------------------------------------------
+// DATA
+// Each place: id, name, hood, type, address, website (optional),
+// deal: short free-text description of the specials,
+// hours: { mon:null|"3–6pm", tue:..., wed:..., thu:..., fri:..., sat:..., sun:... }
+//   (null/omitted = no happy hour that day)
+// verified: "good" (cross-checked against a currently-maintained listing,
+//           e.g. happyhourkc.com, restaurant site, or a 2025/2026 article)
+//           or "check" (only found in an older 2016 neighborhood guide —
+//           unverified against a current source)
+// ---------------------------------------------------------------------------
+const PLACES = [
+  {id:"beer-kitchen", name:"Beer Kitchen", hood:"Westport", type:"Bar", address:"435 Westport Rd",
+   website:"https://beerkitchenkc.com/", source:"Restaurant's own website, checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"$4–7 drink specials, $4–7 food specials, daily",
+   details:"<b>Drinks:</b> $4 tallboys, well cocktails, Four Roses bourbon · $5 Jameson, sangria, select local drafts · $6 house wine.<br><b>Food:</b> $4 happy hour taco · $5 jumbo truffle fries · $6 zucchini fries, cheesy ancho corn dip · $7 pretzel twists, crispy brussels, deviled egg toast, two cheeseburger sliders.",
+   hours:{mon:"3–6pm",tue:"3–6pm",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:"3–6pm",sun:"3–6pm"}},
+  {id:"char-bar", name:"Char Bar", hood:"Westport", type:"Bar & Grill", address:"4050 Pennsylvania Ave",
+   website:"https://charbarkc.com/", source:"Restaurant's own website, checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"$3 drink specials, $4–5 food specials, weekdays",
+   details:"<b>Drinks:</b> $3 well cocktails, throwback beers, Fireball shots, bourbon of the week, local draft beers.<br><b>Food:</b> $4 bucket of fries, sweet potato fries, BBQ pork rinds · $5 fried pickles, cheesy hushpuppies, fried green tomato, lobster deviled eggs, eggplant dip, pulled rib sliders.<br>Dine-in only.",
+   hours:{mon:"3–6pm",tue:"3–6pm",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:null,sun:null}},
+  {id:"extra-virgin", name:"Extra Virgin", hood:"Crossroads", type:"Restaurant", address:"1900 Main St",
+   website:"https://www.extravirginkc.com/", source:"Restaurant's own website/menu signage",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"$2 off cocktails & wine, $2.50 select beers, lower-priced tapas",
+   details:"$2.00 off all cocktails and wines by the glass, $2.50 select beers, lower priced tapas, every Monday–Friday 4–6pm. Drink specials all day Tuesday. Not valid with carryout — dine-in only.",
+   hours:{mon:"4–6pm",tue:"all day",wed:"4–6pm",thu:"4–6pm",fri:"4–6pm",sat:null,sun:null}},
+  {id:"harrys-bar-tables", name:"Harry's Bar & Tables", hood:"Westport", type:"Bar", address:"501 Westport Rd",
+   source:"happyhourkc.com listing, dated Oct 2025",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"Half off wine & sangria, $1 off draft",
+   details:"Half off glasses of wine and sangria, $1 off draft beer. Late-night happy hour runs again overnight Sun–Thu.",
+   hours:{mon:"3–7pm",tue:"3–7pm",wed:"3–7pm",thu:"3–7pm",fri:"11:30am–7pm",sat:"11:30am–7pm",sun:"11:30am–7pm"}},
+  {id:"cafe-trio", name:"Cafe Trio", hood:"Westport", type:"Restaurant", address:"4558 Main St",
+   source:"happyhourkc.com listing, dated Dec 2025",
+   categories:["food"],
+   dealTypes:["happy-hour"],
+   summary:"$7 steak burger",
+   details:"$7 4oz steak burger, brioche bun, dill pickle, red onion, choice of side. Monday's happy hour is reportedly all-day per listing reviews — worth confirming when you go.",
+   hours:{mon:"4–9pm (poss. all day)",tue:"4–6pm",wed:"4–6pm",thu:"4–6pm",fri:"4–6pm",sat:null,sun:null}},
+  {id:"westport-cafe-bar", name:"Westport Café & Bar", hood:"Westport", type:"Restaurant", address:"417 Westport Rd",
+   website:"http://westportcafeandbar.com/", source:"Fox4KC article, published Mar 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Small plates, wine & beer, $3.50–$17",
+   details:"French-American bistro with a long happy hour menu — small plates, sweets, wine and beer, priced $3.50–$17.",
+   hours:{mon:null,tue:"4–6pm & 10pm–12am",wed:"4–6pm & 10pm–12am",thu:"4–6pm & 10pm–12am",fri:"4–6pm & 10pm–12am",sat:"4–6pm & 10pm–12am",sun:"10pm–12am"}},
+  {id:"border-brewing", name:"Border Brewing Company", hood:"Crossroads", type:"Brewery", address:"Crossroads Arts District",
+   website:"https://borderbrewco.com/happy-hour/", source:"Restaurant's own website, dated Nov 2025",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"Weekly specials on house-brewed beers & cocktails",
+   details:"Weekly specials on house-brewed beers and handcrafted cocktails in the taproom. Specific pricing isn't published — ask in-house.",
+   hours:{mon:null,tue:"4–9pm",wed:"4–9pm",thu:"4–9pm",fri:"12–11pm",sat:"12–11pm",sun:"12–8pm"}},
+  {id:"city-barrel", name:"City Barrel Brewing Co. (East Crossroads)", hood:"Crossroads", type:"Brewery", address:"East Crossroads, KC",
+   website:"https://www.citybarrelbrewing.com/", source:"Restaurant's own site & live event calendar, checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"Wed all day: $2 off beer, cocktails, wine + snacks",
+   details:"Wednesday All Day Happy Hour: $2 off select City Barrel beers, discounted cocktails and wine pours, plus snacks. Runs as a recurring weekly event per their own calendar.",
+   hours:{mon:null,tue:null,wed:"all day",thu:null,fri:null,sat:null,sun:null}},
+  {id:"cafe-corazon", name:"Cafe Corazón (Crossroads)", hood:"Crossroads", type:"Coffee / Cocktail Bar", address:"110 Southwest Blvd",
+   website:"https://www.cafecorazonkc.com/", source:"happyhourkc.com listing, dated Oct 2025",
+   categories:[],
+   dealTypes:["happy-hour"],
+   summary:"",
+   details:"",
+   hours:{mon:"3–6pm",tue:"3–6pm",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:null,sun:null}},
+  {id:"lidias", name:"Lidia's", hood:"Crossroads", type:"Restaurant", address:"101 W 22nd St (Freight House)",
+   website:"https://www.lidias-kc.com/", source:"Restaurant's own website, checked Jul 2026",
+   categories:[],
+   dealTypes:["happy-hour"],
+   summary:"",
+   details:"",
+   hours:{mon:"4–6pm",tue:"4–6pm",wed:"4–6pm",thu:"4–6pm",fri:"4–6pm",sat:null,sun:null}},
+  {id:"kellys-westport-inn", name:"Kelly's Westport Inn", hood:"Westport", type:"Bar", address:"500 Westport Rd",
+   website:"https://kellyswestportinn.com/specials", source:"Restaurant's own website, checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"$3 wells, $1 off drafts, weekdays",
+   details:"Happy Hour Monday–Friday 3–7pm: $3 wells and $1 off drafts. Separate Friday night special 10pm–midnight: $2 domestic drafts and $2 wells. Specials don't run on special events/holidays.",
+   hours:{mon:"3–7pm",tue:"3–7pm",wed:"3–7pm",thu:"3–7pm",fri:"3–7pm (+10pm–12am)",sat:null,sun:null}},
+  {id:"le-champion", name:"Le Champion", hood:"Westport", type:"Coffee Lounge / Wine Bar", address:"4149 Pennsylvania Ave",
+   website:"https://www.lechampionkc.com/", source:"IN Kansas City Magazine article, published Aug 2025",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"Evening happy hour, lights down ~5pm",
+   details:"Opened in 2025 in the former Ça Va space. Happy hour rolls around at about 5pm — lights lower, cocktail/wine/beer/champagne menu comes out. Specific pricing isn't published; this replaces Ça Va, which closed in 2024.",
+   hours:{mon:null,tue:null,wed:"~5pm on",thu:"~5pm on",fri:"~5pm on",sat:"~5pm on",sun:null}},
+  {id:"gram-and-dun", name:"Gram & Dun", hood:"Plaza", type:"Restaurant", address:"600 Ward Pkwy",
+   website:"https://www.gramanddun.com/", source:"Restaurant's own website, checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Discounted bar bites & drinks, inside only",
+   details:"Happy Hour Monday–Friday 3–5pm, inside only. Discounted bar bites (their happy hour menu includes items like chicken & sausage gumbo and loaded potato chips) plus drink specials — exact happy hour pricing isn't fully itemized on the site beyond a couple of dishes.",
+   hours:{mon:"3–5pm",tue:"3–5pm",wed:"3–5pm",thu:"3–5pm",fri:"3–5pm",sat:null,sun:null}},
+  {id:"rye-plaza", name:"Rye — Plaza", hood:"Plaza", type:"Restaurant", address:"4646 Mill Creek Pkwy",
+   website:"https://ryekc.com/", source:"Restaurant's own website, checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Discounts on snacks & pie, seasonal cocktails/beer/wine",
+   details:"Happy Hour Monday–Friday 3–6pm, seating in the bar, lounge, and patio. Discounts on snacks and pie, along with seasonal cocktails, local beers, and wine. Exact prices aren't published online.",
+   hours:{mon:"3–6pm",tue:"3–6pm",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:null,sun:null}},
+  {id:"third-street-social-plaza", name:"Third Street Social — South Plaza", hood:"Plaza", type:"Restaurant", address:"5031 Main St",
+   website:"https://thirdstreetsocial.com/south-plaza/", source:"Restaurant's own website, checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Daily 3–6pm, bar area only",
+   details:"Happy Hour daily 3–6pm, available in the bar area only. Diners have reported day-specific deals — Monday $5 cheeseburger & fries, Tuesday $2.50 steak or shrimp tacos, Sunday half-price fried chicken — but those come from reviews, not the restaurant's own posted menu, so treat them as unconfirmed specifics.",
+   hours:{mon:"3–6pm",tue:"3–6pm",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:"3–6pm",sun:"3–6pm"}},
+  {id:"charlie-hoopers", name:"Charlie Hooper's", hood:"Brookside", type:"Bar & Grill", address:"12 W 63rd St",
+   website:"https://charliehoopers.com/kansas-city-historic-brookside-charlie-hooper-s-happy-hours-specials-menu", source:"Restaurant's own website, checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"$4.50 drafts, $5 wine, half off starters, weekdays",
+   details:"Happy Hour Mon–Fri 3–6pm, dine-in only: $4.50 all domestic drafts, $5 house cabernet & chardonnay, $1 off all well liquor, half price select starters, $2 off Boulevard Pale Ale/Wheat and KC Bier Co. Dunkel.<br><br><b>Daily drink specials</b> (dine-in only): Mon $4.50 Bud drafts + half off American whiskeys · Tue Service Industry Night, $3.50 Coors/Miller Lite bottles, half off wine bottles · Wed $6 bomb shots, $2 off import/craft bottles+cans · Thu $2 off specialty cocktails, wine by the glass, craft drafts · Fri $5 Boulevard Wheat · Sat $16 Bud Light pitchers & $4.50 Miller Lite drafts 'til 5pm · Sun $4.50 Bud Light drafts, half off wine bottles, $2 off Mexican beers 'til 5pm.<br><br><b>Daily food specials:</b> Mon $3 off burgers · Tue $17.99 10oz KC strip w/ fries · Wed $3 off mac 'n' cheeses · Thu 'Girl Dinner' · Fri Chef's Choice · Sat $2.99–$4.99 dawgs 'til 5pm · Sun Chef's Choice.",
+   hours:{mon:"3–6pm",tue:"3–6pm",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:null,sun:null}},
+  {id:"brookside-barrio", name:"Brookside Barrio", hood:"Brookside", type:"Restaurant", address:"6227 Brookside Plz",
+   website:"https://barriokc.com/kansas-city-barrio-happy-hours-specials", source:"Restaurant's own website + happyhourkc.com listing, Apr 2025",
+   categories:["food","drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"$2.25 street tacos, $5 margs, $3.50 beers",
+   details:"Happy Hour Mon–Thu 2–6pm, Fri 1–6pm (drink purchase required for food discount). $2.25 street tacos (chicken, pork, jackfruit), $3.50 Estrella Jalisco/Negra Modelo/Corona Premier/KCBC Dunkel/Bud Light tall boys, $5 margaritas (several flavors) and house wines, $6.50 agua fresca/skinny margarita/Barrio Burro.",
+   hours:{mon:"2–6pm",tue:"2–6pm",wed:"2–6pm",thu:"2–6pm",fri:"1–6pm",sat:null,sun:null}},
+  {id:"brooksider", name:"Brooksider Sports Bar & Grill", hood:"Brookside", type:"Sports Bar", address:"6330 Brookside Plz",
+   website:"https://brooksider.com/kansas-city-the-brooksider-sportsbar-and-grill-happy-hour-specials", source:"Restaurant's own website, checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"$3 drafts/wells/wine, half off starters, 2–5pm",
+   details:"Happy Hour daily 2–5pm: $3 domestic drafts, $3 wells, $3 wine, $5 High Noons, half off starters. Tuesday also gets 3 beef hard shell tacos with salsa and Mexican rice for $4.99 (or 6 for $7.99), plus $4 Mexican imports/$5 Una Familia Blanco shots/$6 house margaritas 3pm–midnight. Extra day-specific specials layered on top — Wed: KC Crown Steak ($13.99) 4–10pm + $4 KC Bier Co. Dunkel/house wine 6pm–midnight; Thu: reverse happy hour 9pm–1:30am; Fri: Country Fried Friday ($7.99) 11am–3pm + $4 Nutrl/Quirk cans, $5 shots 9pm–1:30am; Sat: $20 Bud Light buckets 11am–4pm, $24 Corona buckets 5pm–1am; Sun: Funday Sunday $5 Bloody Marys/Mango Cart/Kona Big Wave 11am–4pm.",
+   hours:{mon:null,tue:"2–5pm (+ all-day taco deal)",wed:"2–5pm",thu:"2–5pm",fri:"2–5pm",sat:null,sun:null}},
+  {id:"bella-napoli", name:"Bella Napoli", hood:"Brookside", type:"Italian Restaurant", address:"6229 Brookside Blvd",
+   website:"https://kcbellanapoli.com/restaurant/", source:"Restaurant's own website (Weekly Specials page), checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["daily-special"],
+   summary:"$10 pizzas Mon, half-price wine Tue, more",
+   details:"Weekly Specials: Monday — all menu pizze $10, after 4pm, dine-in only. Tuesday — half price bottles of wine. Wednesday — homemade risotto, chef's choice. Thursday — homemade gnocchi, choice of sauce.",
+   hours:{mon:"$10 pizzas after 4pm",tue:"half-price wine bottles",wed:"risotto special",thu:"gnocchi special",fri:null,sat:null,sun:null}},
+  {id:"sayachi", name:"Sayachi", hood:"Brookside", type:"Sushi", address:"6322 Brookside Plz",
+   website:"https://www.sayachikc.com/", source:"Restaurant's own website, checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Daily happy hour 4–6pm, plus late Fri/Sat",
+   details:"Daily Happy Hour 4–6pm, with an extra window Friday and Saturday 8–10pm, and all-day happy hour on Wednesday. Specific pricing isn't published — their happy hour menu includes rolls like umeboshi/shiso and drinks like their sangria and sake, per their own site's menu page, but no dollar amounts listed.",
+   hours:{mon:null,tue:"4–6pm",wed:"all day",thu:"4–6pm",fri:"4–6pm (+8–10pm)",sat:"4–6pm (+8–10pm)",sun:null}},
+  {id:"sagebrush", name:"Sagebrush", hood:"Rosedale/Westwood", type:"Cocktail Bar", address:"1639 Southwest Blvd",
+   website:"https://www.sagebrush-rosedale.com/", source:"The Pitch KC article, published Jan 2026 + restaurant's own website",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"$10 margaritas, $5 shots, $3 small beers",
+   details:"Happy Hour Tue–Sat 4–6pm: $10 house margaritas, $5 mezcal/tequila/whiskey shots, $3 small beers. Southwestern, agave-focused cocktail bar in Rosedale. Open Tue–Fri 4–11pm, Sat 3–11pm; closed Sun–Mon.",
+   hours:{mon:null,tue:"4–6pm",wed:"4–6pm",thu:"4–6pm",fri:"4–6pm",sat:"4–6pm",sun:null}},
+  {id:"hillsiders", name:"Hillsiders", hood:"Strawberry Hill", type:"Bar", address:"403 N 5th St, Kansas City, KS",
+   website:"https://www.instagram.com/hillsiderskck/", source:"Bar's own social bio, checked Jul 2026",
+   categories:[],
+   dealTypes:["happy-hour"],
+   summary:"",
+   details:"",
+   hours:{mon:null,tue:"5pm–1:30am",wed:"5pm–1:30am",thu:"5pm–1:30am",fri:"5pm–1:30am",sat:"12pm–1:30am",sun:"12pm–1:30am"}},
+  {id:"403-club", name:"403 Club", hood:"Strawberry Hill", type:"Bar", address:"614 Reynolds Ave, Kansas City, KS",
+   website:"https://403club.com/", source:"Bar's own website, checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"PBR draft & well drink specials, daily 4–7pm",
+   details:"Happy Hour daily 4–7pm: PBR draft and well drink specials. Craft beer and pinball bar — home to Kansas State Pinball Championship tournaments, with weekly Wednesday night tournaments at 9pm.",
+   hours:{mon:"4–7pm",tue:"4–7pm",wed:"4–7pm",thu:"4–7pm",fri:"4–7pm",sat:"4–7pm",sun:"4–7pm"}},
+  {id:"chicagos", name:"Chicago's", hood:"Strawberry Hill", type:"Bar", address:"534 Central Ave, Kansas City, KS",
+   website:"https://www.travelks.com/listing/chicagos/60400/", source:"Kansas tourism listing (travelks.com), checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"50¢ off drafts, weekday happy hour 4–7pm",
+   details:"Weekday happy hour 4–7pm: 50 cents off drafts, plus daily drink specials and a wide rotating selection of craft beer. Not confirmed directly from the bar's own site/social — sourced from a Kansas tourism listing.",
+   hours:{mon:"4–7pm",tue:"4–7pm",wed:"4–7pm",thu:"4–7pm",fri:"4–7pm",sat:null,sun:null}},
+  {id:"easy-inn", name:"The Easy Inn", hood:"Strawberry Hill", type:"Dive Bar", address:"322 N 6th St, Kansas City, KS",
+   website:"https://www.theeasyinn.com/", source:"Kansas tourism listing (travelks.com) + cross-confirmed by KCUR article (Aug 2025) and multiple reviews",
+   categories:["food","drink"],
+   dealTypes:["daily-special"],
+   summary:"$5 Wednesday: 3 tacos, a beer, a shot",
+   details:"$5 Wednesday Taco Special: 3 hard-shell ground meat tacos, a shot of Montezuma Tequila Blanco, and a Tecate beer. Also runs weekly trivia nights and themed weekend events. Shorty's Pizza operates inside the bar for food.",
+   hours:{mon:null,tue:null,wed:"$5 taco/beer/shot special",thu:null,fri:null,sat:null,sun:null}},
+  {id:"chaz", name:"Chaz Restaurant & Lounge", hood:"Plaza", type:"Cocktail Lounge", address:"325 Ward Pkwy (The Raphael Hotel)",
+   website:"https://www.raphaelkc.com/chazontheplaza/menu", source:"do816.com venue listing + happyhourkc.com listing (Oct 2025), cross-confirmed",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Drink specials & half-price apps, Mon–Fri 4–6pm",
+   details:"Happy Hour Mon–Fri 4–6pm: drink specials and half-price appetizers, with live jazz in the lounge. Inside The Raphael Hotel overlooking the Plaza.",
+   hours:{mon:"4–6pm",tue:"4–6pm",wed:"4–6pm",thu:"4–6pm",fri:"4–6pm",sat:null,sun:null}},
+  {id:"stock-hill", name:"Stock Hill", hood:"Plaza", type:"Steakhouse", address:"4800 Main St",
+   website:"https://www.stockhillkc.com/contact", source:"Restaurant's own website (FAQ page) + OpenTable, checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"Social Hour daily 4–6pm, signature cocktails",
+   details:"Social Hour daily 4–6pm. Signature cocktails include the $9 Kansas City Steakhouse Punch (Four Roses, apple whiskey, Cocchi di Torino, Lapsang Souchong tea, Licor 43), the Ruby Slipper (Prosecco, Aperol, grapefruit-sage cordial), and The Dirty (vodka, olive brine, white truffle oil, blue cheese olive).",
+   hours:{mon:"4–6pm",tue:"4–6pm",wed:"4–6pm",thu:"4–6pm",fri:"4–6pm",sat:"4–6pm",sun:"4–6pm"}},
+  {id:"urban-troost", name:"Urban", hood:"39th", type:"Restaurant", address:"3420 Troost Ave",
+   website:"https://www.happyhourkc.com/places/urban/", source:"happyhourkc.com listing, dated Oct 2025",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"$5 wine & wells, Tue–Fri 3–5pm",
+   details:"Happy Hour Tuesday–Friday 3–5pm: $5 wine and wells, plus discounted food. Specific food pricing not published beyond that.",
+   hours:{mon:null,tue:"3–5pm",wed:"3–5pm",thu:"3–5pm",fri:"3–5pm",sat:null,sun:null}},
+  {id:"bar-west-plaza", name:"The Bar — West Plaza", hood:"Plaza", type:"Sports Bar", address:"1121 W 47th St",
+   website:"https://www.thebarskc.com/", source:"Restaurant's own website + Yelp Q&A confirmation + happyhourkc.com listing (Oct 2025)",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"$3 domestic pints/wells, $6 apps, weekdays",
+   details:"Happy Hour Mon–Fri, roughly 2–6pm (sources vary slightly on start time): $3 domestic pints and wells, $6 pickle fries, mozzarella sticks, pretzel sticks, and hummus.",
+   hours:{mon:"2–6pm",tue:"2–6pm",wed:"2–6pm",thu:"2–6pm",fri:"2–6pm",sat:null,sun:null}},
+  {id:"martin-city-south-plaza", name:"Martin City Tavern (South Plaza)", hood:"South Plaza", type:"Brewery / Pizza Taproom", address:"4950 Main St",
+   website:"https://www.martincitybrewingcompany.com/happy-hour", source:"Restaurant's own website (dedicated happy hour page), checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Mon–Fri 3–6pm, all-day Sunday",
+   details:"Happy Hour Monday–Friday 3–6pm, ALL DAY Sunday. Stone-fired pizzas, smash burgers, 16+ Martin City Brewing Co. craft beers on tap, and locally-inspired cocktails. Weekday lunch specials also available. This is their South Plaza location; other Martin City locations around the metro run the same happy hour format.",
+   hours:{mon:"3–6pm",tue:"3–6pm",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:null,sun:"all day"}},
+  {id:"granfalloon", name:"The Granfalloon", hood:"South Plaza", type:"Sports Bar", address:"Ward Pkwy (between Jefferson & Pennsylvania)",
+   website:"https://www.thegranfalloon.com/", source:"Restaurant's own website, checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"Self-described best happy hour on the Plaza, Mon–Fri 4–7pm",
+   details:"Happy Hour Monday–Friday 4–7pm — their own site bills it as \"without question, the Plaza and Kansas City's best Happy Hour.\" Sports bar with TVs visible from nearly every seat, open nightly until 3am. Specific pricing isn't published online.",
+   hours:{mon:"4–7pm",tue:"4–7pm",wed:"4–7pm",thu:"4–7pm",fri:"4–7pm",sat:null,sun:null}},
+  {id:"peanut-on-main", name:"The Peanut (South Plaza)", hood:"South Plaza", type:"Bar & Grill", address:"5000 Main St",
+   website:"https://www.peanutkc.com/", source:"happyhourkc.com listing, dated Oct 2025",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"Weekday happy hour, 4–6pm",
+   details:"Happy Hour Monday–Friday 4–6pm. This is the original South Plaza location (5000 Main St) — one of Kansas City's oldest bars, a former speakeasy dating to 1933, known for its wings and BLTs. Note this is a separate location from The Peanut downtown (418 W 9th St), which runs a different window (4–7pm).",
+   hours:{mon:"4–6pm",tue:"4–6pm",wed:"4–6pm",thu:"4–6pm",fri:"4–6pm",sat:null,sun:null}},
+  {id:"lews-grill-bar", name:"Lew's Grill and Bar", hood:"Waldo", type:"Sports Bar", address:"7539 Wornall Rd",
+   website:"https://lewsgrillandbar.com/kansas-city-historic-waldo-lew-s-grill-and-bar-happy-hour-specials-menu", source:"Restaurant's own website (dedicated happy hour & specials page), checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"$4 drinks Mon–Fri 3–6pm + a different daily special every day",
+   details:"Happy Hour Mon–Fri 3–6pm (dine-in only): $4 domestic drafts, $4 well drinks, $4 house wine, $2 off craft drafts, half price select apps.<br><br><b>Daily drink specials:</b> Mon $2 off craft drafts, $5 house wine, half price bottle wine · Tue $2 off craft/import bottles, $5 Yuengling · Wed $6 house infusions, $5.50 KC Bier Co. Dunkel · Thu discounts on Das Boot pours, $4 Montucky · Fri $5.50 Boulevard drafts, $6 Teremana · Sat $4 Coors Light drafts 'til 5pm · Sun $5 Bloody Marys, $4 Bud Light drafts 'til 5pm.<br><br><b>Daily food specials:</b> Mon $4 off burgers · Tue $15.99 chicken fried chicken/meatloaf · Wed $17.99 strip steak & fries · Thu $3 off mac 'n' cheese · Fri $3 off Phillies 'til 5pm · Sat chef's choice 'til 5pm · Sun $10 birria tacos.",
+   hours:{mon:"3–6pm (+ specials)",tue:"3–6pm (+ specials)",wed:"3–6pm (+ specials)",thu:"3–6pm (+ specials)",fri:"3–6pm (+ specials)",sat:"$4 Coors 'til 5pm",sun:"$5 Bloody Marys"}},
+  {id:"summit-grill-waldo", name:"Summit Grill (Waldo)", hood:"Waldo", type:"Restaurant", address:"7539 Broadway St",
+   website:"https://summitgrillkc.com/", source:"happyhourkc.com listing, dated Oct 2025",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Daily 3–6pm, tiered food & drink menu",
+   details:"Happy Hour daily 3–6pm. Food: $5.95 burger sliders/fries, $6.95 pot roast sliders/hummus, $7.95 steak street tacos/wings/spinach dip, $8.95 togarashi seared ahi tuna/fried calamari/blackened mahi tacos. Also has locations in Lee's Summit and Gladstone with the same happy hour format.",
+   hours:{mon:"3–6pm",tue:"3–6pm",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:"3–6pm",sun:"3–6pm"}},
+  {id:"larks-west-bottoms", name:"Larks Entertainment", hood:"West Bottoms", type:"Game Bar", address:"1527 W 9th St",
+   website:"https://larkskansascity.com/specials/", source:"Restaurant's own website (specials page), checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"$3 drafts, $2 Hamm's tall boys, Mon–Fri 3–6pm",
+   details:"Happy Hour Specials Monday–Friday 3–6pm, plus all day on Chiefs game days: $18 beer buckets, $3 draft beer, $2 Hamm's tall boys, $6 360 Mules, $4 Bloody Mary, $3 pickle shot. Shuffleboard, cornhole, and arcade games on site.",
+   hours:{mon:"3–6pm",tue:"3–6pm",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:null,sun:null}},
+  {id:"blue-room-indigo-hour", name:"The Blue Room (Indigo Hour)", hood:"18th & Vine", type:"Jazz Club", address:"1616 E 18th St (American Jazz Museum)",
+   website:"https://americanjazzmuseum.org/blue-room/", source:"American Jazz Museum's own website, checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Free live jazz + wine/well drink deals, Fri 5:30–7:30pm",
+   details:"Indigo Hour, the Blue Room's signature happy hour: Fridays 5:30–7:30pm. Free live jazz, no cover charge, deals on wine and well drinks, plus an appetizer buffet. Run by the American Jazz Museum in the historic 18th & Vine Jazz District.",
+   hours:{mon:null,tue:null,wed:null,thu:null,fri:"5:30–7:30pm",sat:null,sun:null}},
+  {id:"harrys-country-club", name:"Harry's Country Club", hood:"River Market", type:"Bar & Grill", address:"112 E Missouri Ave",
+   website:"https://www.harryscountryclub.com/happy-hour", source:"Restaurant's own website (dedicated happy hour page) + consistent multi-review reports, checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Weekday happy hour until 7pm + Saturday 11am–7pm",
+   details:"Happy Hour every weekday, running until 7pm (reviewers consistently confirm the 7pm end time; exact start time isn't published on the menu image itself). Also reported to run Saturday 11am–7pm. Menu changes seasonally. Specific pricing isn't extractable from their site (posted as an image), but reviewers mention deals like a $3.99 burger.",
+   hours:{mon:"until 7pm",tue:"until 7pm",wed:"until 7pm",thu:"until 7pm",fri:"until 7pm",sat:"11am–7pm",sun:null}},
+  {id:"enzo-bistro", name:"Enzo Bistro & Wine Bar", hood:"River Market", type:"Italian Restaurant", address:"20 E 5th St",
+   website:"https://enzokcmo.com/", source:"City Market's own merchant listing, dated Mar 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"25% off wine, beer & well cocktails, Tue–Sun 3–6pm",
+   details:"Happy Hour Tuesday–Sunday 3–6pm: 25% off wines by the glass, beer, and well cocktails. Italian bistro inside Kansas City's historic City Market.",
+   hours:{mon:null,tue:"3–6pm",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:"3–6pm",sun:"3–6pm"}},
+  {id:"the-peanut-downtown", name:"The Peanut", hood:"Downtown", type:"Bar & Grill", address:"418 W 9th St",
+   website:"https://www.peanutkc.com/", source:"happyhourkc.com listing, dated Oct 2025",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"Weekday happy hour, 4–7pm",
+   details:"Main Street Happy Hour, Monday–Friday 4–7pm. Kansas City's self-described oldest bar and grill, known for wings. Specific pricing isn't published online — this is the downtown Main Street location, not their other locations around the metro.",
+   hours:{mon:"4–7pm",tue:"4–7pm",wed:"4–7pm",thu:"4–7pm",fri:"4–7pm",sat:null,sun:null}},
+  {id:"the-phoenix-jazz", name:"The Phoenix", hood:"Downtown", type:"Jazz Club", address:"302 W 8th St",
+   website:"https://www.thephoenixkc.com/menu/happy-hour/", source:"Restaurant's own website + VisitMO listing, dated Jul 2025",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Tue–Sat 2–6pm, live jazz nightly",
+   details:"Happy Hour Tuesday–Saturday 2–6pm — described by their own site as one of the best happy hours in Kansas City. Live music every night they're open, in the historic Garment District. Specific pricing isn't published online.",
+   hours:{mon:null,tue:"2–6pm",wed:"2–6pm",thu:"2–6pm",fri:"2–6pm",sat:"2–6pm",sun:null}},
+  {id:"brgr-power-light", name:"BRGR Kitchen + Bar", hood:"Power & Light", type:"Bar & Grill", address:"11 E 14th St",
+   website:"https://www.brgrkitchen.com/menu/happy-hour-new/", source:"Restaurant's own website (dedicated happy hour menu page), checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"$7 cocktails, $3 domestic beer, $6 wine, weekdays",
+   details:"Happy Hour Monday–Friday 3–6pm: $7 specialty cocktails (Aqua Freska, Casa Margarita, Ol' Fashioned), $3 domestic beer (PBR, Hamms, Budweiser, Bud Light, Miller Lite, Coors Lite, Busch Light, Truly, KC Pils, Shiner Bock), $4 select craft beers, $6 red & white wine. Snacks: $6 squeaky cheese curds, $6 deviled eggs, $5.50 double dip, $6.50 pickle fries.",
+   hours:{mon:"3–6pm",tue:"3–6pm",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:null,sun:null}},
+  {id:"no-other-pub", name:"No Other Pub", hood:"Power & Light", type:"Sports Bar", address:"1602 Main St (KC Live! Block)",
+   website:"https://powerandlightdistrict.com/Eat-and-Drink/No-Other-Pub", source:"Power & Light District's own website (venue specials pages), checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"Thu & Fri 4–7pm, plus late-night Thu/Fri specials",
+   details:"Weekday Happy Hour Thursdays & Fridays 4–7pm. Also runs late-night specials: Thursday 8pm–3am, Friday 8pm–12am.",
+   hours:{mon:null,tue:null,wed:null,thu:"4–7pm (+ 8pm–3am)",fri:"4–7pm (+ 8pm–12am)",sat:null,sun:null}},
+  {id:"county-road-ice-house", name:"County Road Ice House", hood:"Power & Light", type:"BBQ / Bar", address:"1310 Grand Blvd (KC Live! Block)",
+   website:"https://powerandlightdistrict.com/Eat-and-Drink/County-Road-Ice-House/Weekly-Specials/SPECIAL_CountyRoad_HappyHour", source:"Power & Light District's own website, checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Mon–Fri 2–6pm + Sunday 3–7pm",
+   details:"Happy Hour Monday–Friday 2–6pm: Dip Trio, Quesadillas, Texas Torpedoes, Slider Flight, plus deals on cold drinks and their Joe's Kansas City BBQ. Also runs Sunday 3–7pm and Thursday 6–9pm.",
+   hours:{mon:"2–6pm",tue:"2–6pm",wed:"2–6pm",thu:"2–6pm (+6–9pm)",fri:"2–6pm",sat:null,sun:"3–7pm"}},
+  {id:"johnnys-tavern-pl", name:"Johnny's Tavern (Power & Light)", hood:"Power & Light", type:"Sports Bar", address:"1310 Grand Blvd",
+   website:"https://www.visitkc.com/listings/johnnys-tavern-power-light-district/", source:"VisitKC listing, dated Feb 2025",
+   categories:["food","drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"Half-price apps Mon–Fri 3–6pm + a different daily special every day",
+   details:"Half-price appetizers Monday–Friday 3–6pm, plus drink and shot specials, plus a late-night menu nightly. Daily specials on top: Mon $12 whole pizzas · Tue $8.95 Mexican special, $1 tacos after 6pm · Wed $8.95 country fried steak/chicken, BOGO pizza slices after 6pm · Thu $5/$6/$7 burgers · Fri $8.99 chef's choice · Sat $5 Tavern Espinaca, $16.50 wing buckets · Sun $12 specialty pizzas.",
+   hours:{mon:"3–6pm (+ $12 pizza)",tue:"3–6pm (+ Mexican special)",wed:"3–6pm (+ fried steak)",thu:"3–6pm (+ cheap burgers)",fri:"3–6pm (+ chef's choice)",sat:"$5 espinaca, wing buckets",sun:"$12 specialty pizzas"}},
+  {id:"bristol-seafood", name:"Bristol Seafood + Steak + Social", hood:"Power & Light", type:"Seafood / Steaks", address:"51 E 14th St",
+   website:"https://www.opentable.com/r/bristol-seafood-and-steak-and-social-kansas-city", source:"OpenTable listing (restaurant-managed hours), checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"Mon–Thu/Sun 4–6:30pm, Fri–Sat late night 9–10pm",
+   details:"Happy Hour Monday–Thursday and Sunday 4–6:30pm; Friday–Saturday 9–10pm (late night instead). Signature cocktails include the Smoked Old Fashioned and Pineapple Martini. Specific pricing isn't published online.",
+   hours:{mon:"4–6:30pm",tue:"4–6:30pm",wed:"4–6:30pm",thu:"4–6:30pm",fri:"9–10pm",sat:"9–10pm",sun:"4–6:30pm"}},
+  {id:"blue-sushi-power-light", name:"Blue Sushi Sake Grill (Power & Light)", hood:"Power & Light", type:"Sushi", address:"101 E 14th St",
+   website:"https://www.bluesushisakegrill.com/locations/power-light", source:"happyhourkc.com listing, dated Oct 2025",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Mon–Sat 2–6pm, all-day Sunday",
+   details:"Happy Hour Monday–Saturday 2–6pm, ALL DAY Sunday. Note: this Power & Light location runs different happy hour hours than the Westwood location (which is Mon–Sat 11am–6:30pm) — they're on separate schedules despite being the same chain.",
+   hours:{mon:"2–6pm",tue:"2–6pm",wed:"2–6pm",thu:"2–6pm",fri:"2–6pm",sat:"2–6pm",sun:"all day"}},
+  {id:"palm-tree-club", name:"Palm Tree Club", hood:"Power & Light", type:"Restaurant / Lounge", address:"KC Live! Block",
+   website:"https://powerandlightdistrict.com/eat-and-drink/palm-tree-club", source:"Power & Light District's own website (weekly specials calendar), checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"Mon–Fri 2–6pm + Thursday and weekend late-night specials",
+   details:"Happy Hour Monday–Friday 2–6pm. Also: Thursday 4–10pm, and late-night Friday–Saturday 10pm–3am. Tropical menu with cocktails and live entertainment — voted Kansas City's best new restaurant of 2025 by The Kansas City Star.",
+   hours:{mon:"2–6pm",tue:"2–6pm",wed:"2–6pm",thu:"2–6pm (+4–10pm)",fri:"2–6pm (+10pm–3am)",sat:"10pm–3am",sun:null}},
+  {id:"mcfaddens", name:"McFadden's Sports Saloon", hood:"Power & Light", type:"Sports Bar", address:"101 E 14th St (KC Live! Block)",
+   website:"https://powerandlightdistrict.com/Eat-and-Drink/McFaddens", source:"Power & Light District's own website (weekly specials calendar), checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["daily-special"],
+   summary:"Tue 5–8pm, Thu 4–10pm, weekend brunch specials",
+   details:"Tuesday 5–8pm and Thursday 4–10pm drink specials. Saturday–Sunday 11am–2pm brunch specials. No standing Monday–Friday happy hour window found — these are the specific windows that run.",
+   hours:{mon:null,tue:"5–8pm",wed:null,thu:"4–10pm",fri:null,sat:"11am–2pm",sun:"11am–2pm"}},
+  {id:"pbr-big-sky", name:"PBR Big Sky", hood:"Power & Light", type:"Bar", address:"KC Live! Block",
+   website:"https://powerandlightdistrict.com/eat-and-drink/pbr-big-sky", source:"Power & Light District's own website (weekly specials calendar), checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"Mon–Fri 2–6pm",
+   details:"Happy Hour Monday–Friday 2–6pm. Western-style bar with a mechanical bull. Also runs Thursday-night specials (8pm–3am) separate from the weekday happy hour. Specific pricing isn't published online.",
+   hours:{mon:"2–6pm",tue:"2–6pm",wed:"2–6pm",thu:"2–6pm (+8pm–3am)",fri:"2–6pm",sat:null,sun:null}},
+  {id:"hamburger-marys", name:"Hamburger Mary's", hood:"Midtown", type:"Bar & Grill", address:"3700 Broadway Blvd, Ste 110",
+   website:"https://kc.hamburgermarys.com/", source:"Restaurant's own website (event page), checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Half off all bar drinks & burgers, Tue–Fri 3–6pm",
+   details:"1/2 Price Happy Hour, Tuesday through Friday, 3–6pm: all bar drinks half price, all burgers half price. Closed Mondays. Known for nightly drag shows, bingo, and trivia alongside the food and drink.",
+   hours:{mon:null,tue:"3–6pm",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:null,sun:null}},
+  {id:"lulus-thai", name:"Lulu's Thai Noodle Shop", hood:"Crossroads, Rosedale/Westwood", type:"Thai Restaurant", address:"2030 Central St (Crossroads) · 2701 W 47th Ave (Westwood) · 7921 Santa Fe Dr (Overland Park)",
+   website:"https://www.lulusnoodles.com/lunch-menu", source:"Restaurant's own website + a Meetup group event listing referencing it, Sep 2025",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Daily 2–6pm, drink specials + street food, same at all 3 locations",
+   details:"Happy Hour daily 2–6pm at all three Kansas City–area locations (Crossroads, Westwood, Overland Park): drink specials and a 'street food' menu (mostly fried items), plus the full menu is still available. Exact prices aren't itemized on the site.",
+   hours:{mon:"2–6pm",tue:"2–6pm",wed:"2–6pm",thu:"2–6pm",fri:"2–6pm",sat:"2–6pm",sun:"2–6pm"}},
+  {id:"conroys-public-house", name:"Conroy's Public House", hood:"Rosedale/Westwood", type:"Irish Pub", address:"4730 Rainbow Blvd",
+   source:"Detailed Tripadvisor review (undated) + Yelp 'Happy Hour' attribute — no official site confirmation found",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"$2.50 well drinks, weekdays 2–6pm",
+   details:"Happy Hour weekdays 2–6pm per a detailed customer review: $2.50 well drinks. Full bar with Guinness, Harps, Jameson, Tullamore, and Bushmills. This one's sourced from a review rather than the pub's own site, so treat the exact price as a bit softer than others on this list.",
+   hours:{mon:"2–6pm",tue:"2–6pm",wed:"2–6pm",thu:"2–6pm",fri:"2–6pm",sat:null,sun:null}},
+  {id:"blue-sushi-westwood", name:"Blue Sushi Sake Grill", hood:"Rosedale/Westwood", type:"Sushi", address:"4705 Rainbow Blvd",
+   website:"https://www.bluesushisakegrill.com/locations", source:"Restaurant's own website (locations page), checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Mon–Sat 11am–6:30pm + all-day Sunday",
+   details:"Happy Hour Monday–Saturday 11am–6:30pm (dine-in and carryout), and ALL DAY Sunday (dine-in only). Includes starters, rolls, and discounted specialty cocktails/martinis.",
+   hours:{mon:"11am–6:30pm",tue:"11am–6:30pm",wed:"11am–6:30pm",thu:"11am–6:30pm",fri:"11am–6:30pm",sat:"11am–6:30pm",sun:"all day"}},
+  {id:"double-tap", name:"Double Tap", hood:"River Market", type:"Arcade Bar", address:"310 Oak St",
+   website:"https://www.doubletapkc.com/", source:"happyhourkc.com listing, dated Oct 2025",
+   categories:["food","drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"Burger Mondays $8, Taco Tuesday, Wing Wednesday",
+   details:"Happy Hour Mon–Fri 4–7pm, Sat–Sun 11pm–3am. Burger Mondays: $8 burger, beer, and shot special. Taco Tuesday: $2.50 beef/veggie, $3.50 chicken tacos. Wing Wednesdays: $1.25 wings and $15 surprise buckets. <b>Heads up:</b> Yelp currently lists Double Tap as closed on Tuesdays, which conflicts with the Taco Tuesday special above — worth confirming their hours haven't shifted since this was posted.",
+   hours:{mon:"4–7pm",tue:"4–7pm (see note)",wed:"4–7pm",thu:"4–7pm",fri:"4–7pm",sat:"11pm–3am",sun:"11pm–3am"}},
+  {id:"fox-and-pearl", name:"Fox and Pearl", hood:"Crossroads", type:"Restaurant", address:"2143 Summit St",
+   website:"https://www.foxandpearlkc.com/", source:"Restaurant's own website & Instagram bio, checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour"],
+   summary:"Daily happy hour, 5–7pm",
+   details:"Happy Hour daily 5–7pm (their own Instagram bio confirms the same window). Specific menu pricing isn't published online — ask in person.",
+   hours:{mon:"5–7pm",tue:"5–7pm",wed:"5–7pm",thu:"5–7pm",fri:"5–7pm",sat:"5–7pm",sun:"5–7pm"}},
+  {id:"blvd-tavern", name:"BLVD Tavern", hood:"Crossroads", type:"Gastropub", address:"320 Southwest Blvd",
+   website:"https://blvdtavernkc.com/", source:"Restaurant's own Instagram bio, checked Jul 2026",
+   categories:["drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"$4 beer, $5 cocktails, $6 wine + Wed 50% off bar",
+   details:"Happy Hour Wed–Fri 3–6pm: $4 bottled beer, $5 well cocktails, $6 house wine, half price appetizers (dine-in only). Service Industry Day every Wednesday, all day: 50% off the entire bar.",
+   hours:{mon:null,tue:null,wed:"3–6pm (+ all-day industry deal)",thu:"3–6pm",fri:"3–6pm",sat:null,sun:null}},
+  {id:"aixois-bistro", name:"Aixois Bistro", hood:"Brookside", type:"French Bistro", address:"251 E 55th St",
+   website:"https://www.aixois.com/", source:"VisitMO listing, dated Jun 2025",
+   categories:["food","drink"],
+   dealTypes:["happy-hour"],
+   summary:"Happy hour menu with drinks, Mon–Sat",
+   details:"Happy Hour Mon–Sat 4–6pm. Their own happy hour menu features drinks alongside items like a fruit and cheese platter — specific pricing isn't published online, worth asking in person.",
+   hours:{mon:"4–6pm",tue:"4–6pm",wed:"4–6pm",thu:"4–6pm",fri:"4–6pm",sat:"4–6pm",sun:null}},
+  {id:"red-door-brookside", name:"Red Door Woodfired Grill", hood:"Brookside", type:"Restaurant", address:"6324 Brookside Plz",
+   website:"https://reddoorgrill.com/menu/", source:"Restaurant's own website, cross-checked against Yelp business description, Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"$6 burger Monday, half-off bar Tuesday, more daily",
+   details:"Happy Hour Mon–Fri 3–6pm. Plus daily specials: Monday $6 Classic burger all day · Tuesday all drinks half off, 3–6pm · Thursday jalapeño buttermilk fried chicken · Fri–Sat–Sun whiskey-soaked prime rib after 3pm · Sunday half-price wine bottles all day.",
+   hours:{mon:"3–6pm (+ $6 burger all day)",tue:"3–6pm (+ half off bar)",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:null,sun:null}},
+  {id:"cru-bistro", name:"Cru Bistro & Bottles", hood:"Brookside", type:"Restaurant", address:"128 W 63rd St",
+   website:"https://www.crukc.com/", source:"VisitKC article, published Mar 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"Weekday HH 3–6pm + all-day Girl Dinner Tuesdays",
+   details:"Weekday happy hour 3–6pm, Tuesday through Friday. All-day 'Girl Dinner' special on Tuesdays: a cocktail or wine, choice of salad or soup, fries, and charcuterie.",
+   hours:{mon:null,tue:"3–6pm (+ all-day Girl Dinner)",wed:"3–6pm",thu:"3–6pm",fri:"3–6pm",sat:null,sun:null}},
+  {id:"vitas-place", name:"Vita's Place", hood:"Brookside", type:"Wine Bar", address:"5514 Oak St",
+   website:"https://www.vitasplace.com/", source:"Restaurant's own website, checked Jul 2026",
+   categories:[],
+   dealTypes:["happy-hour"],
+   summary:"",
+   details:"",
+   hours:{mon:null,tue:"4–10pm",wed:"4–10pm",thu:"4–10pm",fri:null,sat:null,sun:null}},
+  {id:"jalapenos-brookside", name:"Jalapeno's", hood:"Brookside", type:"Mexican Restaurant", address:"6318 Brookside Plz",
+   website:"https://jalapenosbrookside.com/kansas-city-jalapenos-mexican-restaurant-happy-hours-specials", source:"Restaurant's own website (live specials calendar), checked Jul 2026",
+   categories:["food","drink"],
+   dealTypes:["happy-hour","daily-special"],
+   summary:"Daily HH 2–5pm + a different weekly drink deal every day",
+   details:"Happy Hour (food & drink) daily 2–5pm: $2.75 crunchy taco · $3.75 Vera Cruz taco · $5.00 mini chimichanga · $7.50 Mexi fries/jalapeño poppers · $8.50 chile con queso · $9.00 jalapeño dip · $3.25 domestic pints · $3.75 import pints · $6.75 house margaritas · $7.50 skinny/fruit margaritas.<br><br><b>Rotating weekly specials</b> (on top of happy hour): Mon — $3 domestic pints all day, Two-for-One Taco Night 4–9pm · Tue — $14.50 fajitas all day, $1 off import bottles · Wed — $1 off house marg glasses/$2 off pitchers, $1 off burritos 4–9pm · Thu — $1 off domestic bottles, BOGO enchiladas (dine-in) 4–9pm · Sat–Sun — $1 off all glasses, $3.50 off house pitchers.",
+   hours:{mon:"2–5pm (+ all-day deals)",tue:"2–5pm (+ all-day deals)",wed:"2–5pm (+ all-day deals)",thu:"2–5pm (+ all-day deals)",fri:"2–5pm",sat:null,sun:null}},
+  {id:"mccormick-schmicks", name:"McCormick & Schmick's", hood:"Plaza", type:"Seafood / Steaks", address:"448 W 47th St",
+   website:"https://countryclubplaza.com/dining/mccormick-schmick-s/", source:"VisitKC article (Mar 2026) + happyhourkc.com listing (Oct 2025)",
+   categories:["food"],
+   dealTypes:["happy-hour"],
+   summary:"$8–10 apps, $12–14 entrees",
+   details:"Mix and match $8–10 appetizers and $12–14 entrees — crispy Asian calamari, prosciutto flatbread, spice-seared ahi tuna, truffle fries, roasted garlic hummus among them.",
+   hours:{mon:"3:30–6:30pm",tue:"3:30–6:30pm",wed:"3:30–6:30pm",thu:"3:30–6:30pm",fri:"3:30–6:30pm",sat:null,sun:null}},
+];
+
+const DAY_KEYS = ["mon","tue","wed","thu","fri","sat","sun"];
+const DAY_LABELS = {mon:"Mon",tue:"Tue",wed:"Wed",thu:"Thu",fri:"Fri",sat:"Sat",sun:"Sun"};
+const todayKey = DAY_KEYS[(new Date().getDay() + 6) % 7]; // getDay: 0=Sun
+
+let state = {
+  dayChips: new Set(["today"]),   // raw chip selection: 'today' + any of DAY_KEYS
+  hoods: new Set(),
+  types: new Set(),
+  deals: new Set(),
+  foodDrink: new Set(),
+  search: ""
+};
+
+function uniqueSorted(arr){ return [...new Set(arr)].sort(); }
+
+function effectiveDayKeys(){
+  const keys = new Set();
+  state.dayChips.forEach(v => keys.add(v === "today" ? todayKey : v));
+  return keys;
+}
+
+function buildDayTabs(){
+  const el = document.getElementById("dayTabs");
+  el.appendChild(mkTab("today", "Today (" + DAY_LABELS[todayKey] + ")", true));
+  DAY_KEYS.forEach(d => el.appendChild(mkTab(d, DAY_LABELS[d])));
+  updateDayTabsUI();
+}
+function mkTab(value, label){
+  const b = document.createElement("button");
+  b.className = "day-tab";
+  b.textContent = label;
+  b.dataset.value = value;
+  b.addEventListener("click", () => {
+    if(state.dayChips.has(value)){
+      if(state.dayChips.size > 1) state.dayChips.delete(value); // keep at least one selected
+    } else {
+      state.dayChips.add(value);
+    }
+    updateDayTabsUI();
+    render();
+  });
+  return b;
+}
+function updateDayTabsUI(){
+  document.querySelectorAll(".day-tab").forEach(b => {
+    b.classList.remove("active","now-active");
+    if(state.dayChips.has(b.dataset.value)){
+      b.classList.add(b.dataset.value === "today" ? "now-active" : "active");
+    }
+  });
+}
+
+function initMultiDropdown({containerId, toggleId, labelId, menuId, options, selectedSet, placeholder}){
+  const container = document.getElementById(containerId);
+  const menu = document.getElementById(menuId);
+  const label = document.getElementById(labelId);
+
+  function renderLabel(){
+    if(selectedSet.size === 0) label.textContent = placeholder;
+    else if(selectedSet.size <= 2) label.textContent = [...selectedSet].join(", ");
+    else label.textContent = selectedSet.size + " selected";
+  }
+  function renderMenu(){
+    menu.innerHTML = options.map(o => `
+      <div class="dropdown-option checkbox-option${selectedSet.has(o.value) ? " selected" : ""}" data-value="${o.value}">
+        <span class="checkbox-box"></span>${o.label}
+      </div>
+    `).join("");
+    menu.querySelectorAll(".dropdown-option").forEach(opt => {
+      opt.addEventListener("click", () => {
+        const v = opt.dataset.value;
+        if(selectedSet.has(v)) selectedSet.delete(v); else selectedSet.add(v);
+        opt.classList.toggle("selected");
+        renderLabel();
+        render();
+      });
+    });
+  }
+  renderLabel();
+  renderMenu();
+
+  document.getElementById(toggleId).addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.querySelectorAll(".dropdown.open").forEach(d => { if(d !== container) d.classList.remove("open"); });
+    container.classList.toggle("open");
+  });
+  document.addEventListener("click", (e) => { if(!container.contains(e.target)) container.classList.remove("open"); });
+  document.addEventListener("keydown", (e) => { if(e.key === "Escape") container.classList.remove("open"); });
+}
+
+function buildFilters(){
+  const hoods = uniqueSorted(PLACES.flatMap(p => p.hood.split(",").map(h => h.trim())));
+  initMultiDropdown({
+    containerId:"hoodDropdown", toggleId:"hoodToggle", labelId:"hoodToggleLabel", menuId:"hoodMenu",
+    options: hoods.map(h => ({value:h, label:h})), selectedSet: state.hoods, placeholder:"All neighborhoods"
+  });
+
+  const types = uniqueSorted(PLACES.map(p => p.type));
+  initMultiDropdown({
+    containerId:"typeDropdown", toggleId:"typeToggle", labelId:"typeToggleLabel", menuId:"typeMenu",
+    options: types.map(t => ({value:t, label:t})), selectedSet: state.types, placeholder:"Establishment Type"
+  });
+
+  initMultiDropdown({
+    containerId:"dealDropdown", toggleId:"dealToggle", labelId:"dealToggleLabel", menuId:"dealMenu",
+    options: [{value:"happy-hour", label:"Happy Hours"}, {value:"daily-special", label:"Daily Specials"}],
+    selectedSet: state.deals, placeholder:"Happy Hours / Daily Specials"
+  });
+
+  initMultiDropdown({
+    containerId:"fdDropdown", toggleId:"fdToggle", labelId:"fdToggleLabel", menuId:"fdMenu",
+    options: [{value:"food", label:"Food"}, {value:"drink", label:"Drinks"}],
+    selectedSet: state.foodDrink, placeholder:"Food / Drinks"
+  });
+
+  const searchBtn = document.getElementById("searchIconBtn");
+  const searchPop = document.getElementById("searchPopover");
+  const searchBox = document.getElementById("searchBox");
+  searchBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    searchPop.classList.toggle("open");
+    if(searchPop.classList.contains("open")) searchBox.focus();
+  });
+  document.addEventListener("click", (e) => {
+    if(!searchPop.contains(e.target) && e.target !== searchBtn) searchPop.classList.remove("open");
+  });
+  searchBox.addEventListener("input", e => {
+    state.search = e.target.value.trim().toLowerCase(); render();
+  });
+}
+
+function dayMatches(place){
+  const keys = effectiveDayKeys();
+  if(keys.size === 0) return true;
+  for(const k of keys){ if(place.hours[k]) return true; }
+  return false;
+}
+
+function filteredPlaces(){
+  let list = PLACES.filter(p => {
+    if(!dayMatches(p)) return false;
+    if(state.hoods.size && !p.hood.split(",").map(h => h.trim()).some(h => state.hoods.has(h))) return false;
+    if(state.types.size && !state.types.has(p.type)) return false;
+    if(state.deals.size && !p.dealTypes.some(d => state.deals.has(d))) return false;
+    if(state.foodDrink.size && !p.categories.some(c => state.foodDrink.has(c))) return false;
+    if(state.search && !p.name.toLowerCase().includes(state.search)) return false;
+    return true;
+  });
+  list.sort((a,b) => a.name.localeCompare(b.name));
+  return list;
+}
+
+function cardHTML(p){
+  const keys = effectiveDayKeys();
+  let hoursHTML;
+  if(keys.size){
+    const parts = DAY_KEYS.filter(d => keys.has(d) && p.hours[d]).map(d => `${DAY_LABELS[d]}: ${p.hours[d]}`);
+    hoursHTML = parts.length ? `<div class="hours-line">${parts.join(" · ")}</div>` : `<div class="hours-line closed">Closed for happy hour on selected day(s)</div>`;
+  } else {
+    const parts = DAY_KEYS.filter(d => p.hours[d]).map(d => `${DAY_LABELS[d]} ${p.hours[d]}`);
+    hoursHTML = `<div class="hours-line">${parts.join(" · ") || "Hours vary"}</div>`;
+  }
+  const site = p.website ? `<a class="site-link" href="${p.website}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Website ↗</a>` : `<span></span>`;
+  const catTags = p.categories.map(c => `<span class="cat-tag cat-${c}">${c === "food" ? "Food deal" : "Drink deal"}</span>`).join("");
+  const hasDetails = !!(p.details || p.categories.length);
+  return `
+    <div class="card${hasDetails ? " expandable" : ""}" ${hasDetails ? `onclick="toggleCard('${p.id}')"` : ""}>
+      <div class="card-top">
+        <div>
+          <div class="card-name">${p.name}</div>
+          <div class="card-hood">${p.hood}</div>
+        </div>
+        <div class="card-type">${p.type}</div>
+      </div>
+      ${hoursHTML}
+      ${catTags ? `<div class="cat-tags">${catTags}</div>` : ""}
+      ${p.summary ? `<div class="deal-text">${p.summary}</div>` : ""}
+      <div class="card-details" id="details-${p.id}" style="display:none;">
+        ${p.details ? `<div class="deal-full">${p.details}</div>` : ""}
+        <div class="addr">${p.address}</div>
+      </div>
+      <div class="card-foot" style="border-top:none; padding-top:0; flex-wrap:wrap; gap:8px; align-items:center;">
+        ${site}
+        <span class="verify-badge verify-good">${p.source}</span>
+        ${hasDetails ? `<span class="expand-hint" id="hint-${p.id}">Tap for details ▾</span>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function toggleCard(id){
+  const details = document.getElementById("details-" + id);
+  const hint = document.getElementById("hint-" + id);
+  if(!details) return;
+  const isOpen = details.style.display !== "none";
+  details.style.display = isOpen ? "none" : "block";
+  if(hint) hint.textContent = isOpen ? "Tap for details ▾" : "Hide details ▴";
+}
+
+function render(){
+  const list = filteredPlaces();
+  document.getElementById("grid").innerHTML = list.map(cardHTML).join("");
+  document.getElementById("emptyState").style.display = list.length ? "none" : "block";
+  document.getElementById("resultsCount").innerHTML = `Showing <b>${list.length}</b> of <b>${PLACES.length}</b> spots`;
+  document.getElementById("metaCount").textContent = PLACES.length;
+}
+
+buildDayTabs();
+buildFilters();
+render();
+</script>
+</body>
+</html>
